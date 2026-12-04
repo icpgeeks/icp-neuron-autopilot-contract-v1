@@ -1,0 +1,9 @@
+{
+    "workspaces": {
+        "frontend": {
+            "entry": ["src/index.tsx!"],
+            "project": ["src/**/*.{ts,tsx}!", "!src/**/*.spec.{ts,tsx}"]
+        }
+    },
+    "ignore": ["src/declarations/**"]
+}

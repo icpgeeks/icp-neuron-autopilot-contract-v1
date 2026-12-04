@@ -1,0 +1,11 @@
+[package]
+name = "contract_canister_candid"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+contract_canister_api = { path = "../api" }
+common_canister_api = { workspace = true }
+common_contract_api = { workspace = true }
+candid = { workspace = true }
+icgeek_candid_gen = { workspace = true }

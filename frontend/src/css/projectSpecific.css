@@ -1,0 +1,51 @@
+/**
+==========================================
+Steps Item Title
+==========================================
+*/
+
+#root .ant-steps-item-title {
+    font-size: var(--ant-font-size);
+    width: 100%;
+}
+
+.gf-relative-run-time {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.gf-neuron-list-count {
+    vertical-align: middle;
+}
+
+.gf-neuron-list-heading {
+    container-type: inline-size;
+    container-name: neuron-list-heading;
+}
+
+.gf-neuron-list-heading__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--ant-margin-xs);
+}
+
+@container neuron-list-heading (max-width: 28rem) {
+    .gf-neuron-list-heading__row {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .gf-neuron-list-heading__refresh {
+        grid-area: 1 / 2;
+    }
+
+    .gf-neuron-list-heading__bulk {
+        grid-row: 2;
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+}

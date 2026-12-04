@@ -1,0 +1,1267 @@
+type ActionProgress = record {
+  total : nat64;
+  processed : nat64;
+  succeeded : nat64;
+};
+type ActionResultSummary = record {
+  not_required : nat64;
+  not_applicable : nat64;
+  state : RunPartState;
+  progress : ActionProgress;
+  not_completed : nat64;
+  issue : opt LoadIssue;
+  unknown : nat64;
+  no_actions_required : bool;
+  failed : nat64;
+  unavailable : nat64;
+};
+type ActivateContractArgs = record {
+  check_permission_strategy : CheckPermissionStrategy;
+  contract_owner : principal;
+};
+type ActivateContractError = variant {
+  ValidationFailed : record { reason : text };
+  ContractActivationNotRequired;
+  ContractCallError : record { reason : text };
+  AlreadyActivated : record { owner : principal };
+  ContractLocked : record { lock : DelayedTimestampMillis };
+};
+type ActivateContractResponse = variant { Ok; Err : ActivateContractError };
+type ActivatedStorage = record {
+  run : opt ActiveRun;
+  connected_count : nat64;
+  owner : principal;
+  schedule_processing : opt DelayedTimestampMillis;
+  run_statistics : RunStatistics;
+  activation_time : nat64;
+  schedule : AutomaticSchedule;
+  config : StorageConfig;
+  last_run : opt FinishedRun;
+  blocked_count : nat64;
+};
+type ActiveRun = record {
+  id : nat64;
+  action_results : RunActionResults;
+  origin : RunOrigin;
+  step : RunStep;
+  load_results : RunLoadResults;
+  execution : RunExecution;
+  started_at : nat64;
+};
+type AdaptiveScheduleParameters = record {
+  deadline_lead_millis : nat64;
+  first_delay_millis : nat64;
+  appointment : opt ScheduleAppointment;
+  backup_delay_millis : nat64;
+  connect_delay_millis : nat64;
+  retry_delay_millis : nat64;
+  search_delay_millis : nat64;
+};
+type AutomaticSchedule = record { next_run_time : nat64 };
+type BulkNeuronSelectionError = variant {
+  InvalidTransition;
+  NotOwner;
+  TooManyNeurons : record { count : nat64; limit : nat64 };
+  NotActivated;
+  StaleSelectionVersion;
+  AlreadyRunning;
+};
+type CanisterCyclesState = record {
+  initial_cycles : nat;
+  warning_threshold_cycles : nat;
+  current_cycles : nat;
+  critical_threshold_cycles : nat;
+};
+type CanisterMetrics = record {
+  stable_memory_size : nat64;
+  cycles : nat;
+  heap_memory_size : nat64;
+};
+type CanisterStatusResult = record {
+  memory_metrics : MemoryMetrics;
+  status : CanisterStatusType;
+  memory_size : nat;
+  ready_for_migration : bool;
+  version : nat64;
+  cycles : nat;
+  settings : DefiniteCanisterSettings;
+  query_stats : QueryStats;
+  idle_cycles_burned_per_day : nat;
+  module_hash : opt blob;
+  reserved_cycles : nat;
+};
+type CanisterStatusType = variant { stopped; stopping; running };
+type ChangeNeuronSelectionArgs = record {
+  selection_version : nat64;
+  neuron_id : nat64;
+};
+type ChangeNeuronSelectionError = variant {
+  InvalidTransition;
+  NotOwner;
+  NotActivated;
+  StaleSelectionVersion;
+  AlreadyRunning;
+};
+type CheckPermissionStrategy = variant {
+  CheckCallerIsDeployer;
+  CheckContractActivationCode : record { code : text };
+};
+type ConnectAllArgs = record {
+  selection_version : nat64;
+  neuron_ids : vec nat64;
+};
+type ContractCertificate = record {
+  deployer : principal;
+  contract_canister : principal;
+  hub_canister : principal;
+  contract_wasm_hash : text;
+  expiration : nat64;
+  contract_template_id : nat64;
+};
+type CopyApplication = record {
+  previous : opt EventEntryRef;
+  observed : EventEntryRef;
+  has_conflict : bool;
+  issue_event_id : opt nat64;
+  selected : opt EventEntryRef;
+  inserted : bool;
+  changed : bool;
+};
+type CycleBalanceSample = record { balance : nat; time : nat64 };
+type DataLoadProgress = record { loaded : nat64; state : DataLoadState };
+type DataLoadState = variant {
+  Complete;
+  Loading;
+  Incomplete : LoadIssue;
+  NotStarted;
+};
+type DefiniteCanisterSettings = record {
+  freezing_threshold : nat;
+  wasm_memory_threshold : nat;
+  environment_variables : vec EnvironmentVariable;
+  controllers : vec principal;
+  reserved_cycles_limit : nat;
+  log_visibility : LogVisibility;
+  wasm_memory_limit : nat;
+  memory_allocation : nat;
+  compute_allocation : nat;
+};
+type DelayedTimestampMillis = record { time : nat64; delay : nat64 };
+type EnvironmentVariable = record { value : text; name : text };
+type EventEntryRef = record { event_id : nat64; entry_index : nat64 };
+type FallbackVote = variant { No; Yes };
+type FindNeuronsArgs = record {
+  cursor : opt NeuronPageCursor;
+  selection_version : opt nat64;
+};
+type FindNeuronsError = variant {
+  LoadFailed : NeuronPageError;
+  NotOwner;
+  NotActivated;
+  StaleSelectionVersion;
+};
+type FinishedRun = record {
+  id : nat64;
+  action_results : RunActionResults;
+  connected_count : nat64;
+  eligible_neurons : nat64;
+  origin : RunOrigin;
+  processing_error : opt LoadIssue;
+  fallback_vote : FallbackVote;
+  load_results : RunLoadResults;
+  termination_reason : opt RunTerminationReason;
+  outcome : RunOutcome;
+  started_at : nat64;
+  finished_at : nat64;
+};
+type FoundNeuronPage = record {
+  selection_version : nat64;
+  next_cursor : opt NeuronPageCursor;
+  neurons : vec NeuronInformation;
+};
+type GetCanisterMetricsError = variant { PermissionDenied };
+type GetCanisterMetricsResponse = variant {
+  Ok : GetCanisterMetricsResult;
+  Err : GetCanisterMetricsError;
+};
+type GetCanisterMetricsResult = record { metrics : CanisterMetrics };
+type GetCanisterStatusError = variant {
+  ManagementCallError : record { reason : text };
+};
+type GetCanisterStatusResponse = variant {
+  Ok : GetCanisterStatusResult;
+  Err : GetCanisterStatusError;
+};
+type GetCanisterStatusResult = record {
+  canister_status_response : CanisterStatusResult;
+};
+type GetContractCertificateError = variant {
+  ContractCallError : record { reason : text };
+};
+type GetContractCertificateResponse = variant {
+  Ok : GetContractCertificateResult;
+  Err : GetContractCertificateError;
+};
+type GetContractCertificateResult = record {
+  certificate : SignedContractCertificate;
+};
+type GetContractOwnerError = variant {
+  ContractNotActivated;
+  ContractActivationNotRequired;
+};
+type GetContractOwnerResponse = variant {
+  Ok : GetContractOwnerResult;
+  Err : GetContractOwnerError;
+};
+type GetContractOwnerResult = record { owner : principal };
+type GetNeuronIdsArgs = record { list : NeuronSelectionList; start : nat64 };
+type GetNeuronPropertiesError = variant {
+  InvalidNeuronIds;
+  NotOwner;
+  NotActivated;
+  StaleSelectionVersion;
+};
+type GetRunHistoryArgs = record {
+  count : nat64;
+  start : nat64;
+  filter : RunHistoryFilter;
+};
+type GetRunHistoryResult = record {
+  runs : vec RunReportSummary;
+  retention_limit : opt nat64;
+  total_count : nat64;
+};
+type GetRunRecordArgs = record { key : ReportRecordKey; run_id : nat64 };
+type GetRunRecordsArgs = record {
+  collection : ReportCollection;
+  run_id : nat64;
+  count : nat64;
+  start : nat64;
+};
+type GetRunReportArgs = record { run_id : nat64 };
+type GetStorageEventsArgs = record {
+  order : opt SortingOrder;
+  count : nat64;
+  start : nat64;
+};
+type GetStorageEventsResponse = variant {
+  Ok : GetStorageEventsResult;
+  Err : GetStorageInformationError;
+};
+type GetStorageEventsResult = record {
+  events : vec IdentifiedStorageEvent;
+  total_count : nat64;
+};
+type GetStorageInformationError = variant { NotOwner; NotActivated };
+type GetStorageInformationResponse = variant {
+  Ok : GetStorageInformationResult;
+  Err : GetStorageInformationError;
+};
+type GetStorageInformationResult = record {
+  storage_information : StorageInformation;
+};
+type IdentifiedStorageEvent = record {
+  id : nat64;
+  time : nat64;
+  event : StorageEvent;
+};
+type IgnoredReplyReason = variant { AttemptChanged; StepChanged; RunClosed };
+type InitContractArgs = record {
+  certificate : SignedContractCertificate;
+  contract_activation_code_hash : opt blob;
+  root_public_key_raw : blob;
+};
+type InputCursor = variant {
+  Proposals : record { page_size : nat64; before_proposal : opt nat64 };
+  Neurons : NeuronPageCursor;
+};
+type InputLoadOutcome = variant {
+  Complete;
+  Incomplete : record { issue_event_id : nat64 };
+};
+type InputPageProgress = record {
+  request_id : nat64;
+  observed : nat64;
+  last_applied_event_id : opt nat64;
+  attempt : nat64;
+  response_event_id : nat64;
+  applied : nat64;
+  total_rows : nat64;
+  complete : bool;
+  last_observation_event_id : opt nat64;
+  total_observations : nat64;
+};
+type InputPosition = variant {
+  Proposals : record {
+    page_size : nat64;
+    applied : nat64;
+    final_check : opt ProposalFinalCheck;
+    classified : nat64;
+    before : opt nat64;
+  };
+  Rules : record { after_neuron : opt nat64 };
+  Neurons : record { cursor : NeuronPageCursor; applied : nat64 };
+};
+type LoadIssue = record { truncated : bool; time : nat64; message : text };
+type LogVisibility = variant {
+  controllers;
+  public;
+  allowed_viewers : vec principal;
+};
+type ManagementFailure = record { kind : ManagementFailureKind; reason : text };
+type ManagementFailureKind = variant {
+  InsufficientLiquidCycleBalance;
+  CallPerformFailed;
+  CandidDecodeFailed;
+  CallRejected : record { reject_code : nat32 };
+};
+type MemoryMetrics = record {
+  wasm_binary_size : nat;
+  wasm_chunk_store_size : nat;
+  canister_history_size : nat;
+  stable_memory_size : nat;
+  snapshots_size : nat;
+  wasm_memory_size : nat;
+  global_memory_size : nat;
+  custom_sections_size : nat;
+};
+type NeuronInfo = record {
+  dissolve_delay_seconds : nat64;
+  state : int32;
+  age_seconds : nat64;
+};
+type NeuronInformation = record {
+  id : nat64;
+  staked_maturity_e8s_equivalent : opt nat64;
+  controller : opt principal;
+  voting_power_refreshed_timestamp_seconds : opt nat64;
+  kyc_verified : bool;
+  potential_voting_power : opt nat64;
+  neuron_type : opt int32;
+  not_for_profit : bool;
+  maturity_e8s_equivalent : nat64;
+  info : opt NeuronInfo;
+  deciding_voting_power : opt nat64;
+  cached_neuron_stake_e8s : nat64;
+  created_timestamp_seconds : nat64;
+  has_uncovered_following_topics : opt bool;
+  auto_stake_maturity : opt bool;
+  aging_since_timestamp_seconds : nat64;
+  hot_keys : vec principal;
+  account : blob;
+  joined_community_fund_timestamp_seconds : opt nat64;
+  eight_year_gang_bonus_base_e8s : opt nat64;
+  neuron_fees_e8s : nat64;
+  visibility : opt int32;
+  fetched_at : nat64;
+  known_neuron_name : opt text;
+};
+type NeuronObservation = record {
+  full : opt NeuronRefreshObservation;
+  position : nat64;
+  neuron_id : opt nat64;
+};
+type NeuronPageCursor = record { page_size : nat64; page_number : nat64 };
+type NeuronPageError = record {
+  kind : NeuronPageErrorKind;
+  truncated : bool;
+  reject_code : opt nat32;
+  message : text;
+};
+type NeuronPageErrorKind = variant {
+  CallFailed;
+  ResponseTooLarge;
+  MissingPageMetadata;
+  InsufficientCycles;
+  InvalidPage;
+  IncompleteResponse;
+  DecodeFailed;
+};
+type NeuronPageParameters = record {
+  page_size : opt nat64;
+  include_public_neurons_in_full_neurons : opt bool;
+  neuron_ids : vec nat64;
+  page_number : opt nat64;
+  include_empty_neurons_readable_by_caller : opt bool;
+  neuron_subaccounts : opt vec NeuronSubaccountParameter;
+  include_neurons_readable_by_caller : bool;
+};
+type NeuronProperties = variant {
+  Available : NeuronInformation;
+  ReadFailed : NeuronPageError;
+  NoDirectAccess : record {
+    info : opt NeuronInfo;
+    neuron : opt NeuronInformation;
+  };
+};
+type NeuronPropertiesRow = record {
+  properties : NeuronProperties;
+  neuron_id : nat64;
+};
+type NeuronRefreshObservation = record {
+  controller : opt principal;
+  voting_power_refreshed_timestamp_seconds : opt nat64;
+  canister_is_hotkey : bool;
+};
+type NeuronSelectionAction = variant { Block; Disconnect; Unblock; Connect };
+type NeuronSelectionList = variant { Blocked; Connected };
+type NeuronSelectionPage = record {
+  selection_version : nat64;
+  neuron_ids : vec nat64;
+  total_count : nat64;
+};
+type NeuronSubaccountParameter = record { subaccount : blob };
+type PageRowEffect = variant {
+  Issue : record { issue_event_id : nat64 };
+  ObservationIssue : record {
+    issue_event_id : nat64;
+    sources : vec EventEntryRef;
+  };
+  Ballot : record {
+    neuron_detection_changed : bool;
+    connect_event_id : opt nat64;
+    copy : CopyApplication;
+    neuron_inserted : bool;
+    proposal_id : nat64;
+    neuron_id : nat64;
+  };
+  Proposal : record { copy : CopyApplication; proposal_id : nat64 };
+  Neuron : record {
+    observed : EventEntryRef;
+    full_changed : bool;
+    selected_full : opt EventEntryRef;
+    detection_changed : bool;
+    inserted : bool;
+    neuron_id : nat64;
+  };
+  NeuronFromBallot : record {
+    observed : EventEntryRef;
+    detection_changed : bool;
+    inserted : bool;
+    neuron_id : nat64;
+  };
+};
+type PendingRunAttempt = record {
+  request_id : nat64;
+  attempt : nat64;
+  last_event_id : opt nat64;
+  request_origin : opt RequestOrigin;
+};
+type ProcessingError = record { time : nat64; message : text };
+type ProposalFinalCheck = variant {
+  Proposals : record { after : opt nat64 };
+  Ballots : record { after : opt record { nat64; nat64 } };
+};
+type ProposalObservation = record {
+  status : int32;
+  ballot_count : nat64;
+  title : opt text;
+  deadline_timestamp_seconds : opt nat64;
+  title_omitted_for_size : bool;
+  reward_status : int32;
+  proposal_id : opt nat64;
+  position : nat64;
+};
+type ProposalObservationParent = variant {
+  EarlierEntry : nat64;
+  EarlierEvent : EventEntryRef;
+};
+type ProposalPageObservation = variant {
+  Ballot : record {
+    vote : int32;
+    proposal : ProposalObservationParent;
+    position : nat64;
+    voting_power : nat64;
+    neuron_id : nat64;
+  };
+  Proposal : ProposalObservation;
+};
+type ProposalPageParameters = record {
+  page_size : nat64;
+  return_self_describing_action : opt bool;
+  include_reward_status : vec int32;
+  omit_large_fields : opt bool;
+  before_proposal : opt nat64;
+  exclude_topic : vec int32;
+  include_all_manage_neuron_proposals : opt bool;
+  include_status : vec int32;
+};
+type QueryStats = record {
+  response_payload_bytes_total : nat;
+  num_instructions_total : nat;
+  num_calls_total : nat;
+  request_payload_bytes_total : nat;
+};
+type ReadRequestParameters = variant {
+  VotingPowerRules;
+  ProposalPage : ProposalPageParameters;
+  NeuronPage : NeuronPageParameters;
+};
+type RefreshDecisionEntry = record {
+  start_reducing_after_seconds : opt nat64;
+  found_in_neuron_page : bool;
+  neuron_source : opt EventEntryRef;
+  connect_event_id : nat64;
+  has_direct_authority : opt bool;
+  found_in_ballot : bool;
+  issue_event_id : opt nat64;
+  rules_event_id : opt nat64;
+  refresh_window_permyriad : nat64;
+  allowed_remaining : opt RefreshThreshold;
+  neuron_discovery_source : opt EventEntryRef;
+  outcome : RefreshDecisionFact;
+  refreshed_at_seconds : opt nat64;
+  decided_at : nat64;
+  neuron_id : nat64;
+};
+type RefreshDecisionFact = variant {
+  MissingFullRecord;
+  NotApplicable;
+  RefreshVotingPower : ReportSource;
+  OutsideRefreshWindow;
+  PermissionLost;
+  InvalidRefreshTimestamp;
+  NoDirectAuthority;
+};
+type RefreshThreshold = record { millis : nat16; seconds : nat64 };
+type RemoveAllArgs = record { selection_version : nat64 };
+type ReportActionResult = record {
+  request_id : nat64;
+  outcome : ReportRequestOutcome;
+};
+type ReportAttempt = record {
+  request_id : nat64;
+  prepared_at : nat64;
+  attempt : nat64;
+  effect_unknown : bool;
+  sent_at : opt nat64;
+  phase : ReportAttemptPhase;
+  outcome : ReportAttemptOutcome;
+  finished_at : opt nat64;
+};
+type ReportAttemptOutcome = variant {
+  NotSent;
+  ReplyNotReceived;
+  ResponseTooLarge : record { issue_id : nat64 };
+  SendFailed : record { issue_id : nat64 };
+  Rejected : record { issue_id : nat64 };
+  Succeeded;
+  Unknown : record { issue_id : nat64 };
+  GovernanceError : record { issue_id : nat64 };
+  DecodeFailed : record { issue_id : nat64 };
+};
+type ReportAttemptPhase = variant { Finished; Prepared; AwaitingReply };
+type ReportBallot = record {
+  known_voting_power : opt nat64;
+  decision : ReportDecision;
+  known_vote : opt int32;
+  source : ReportSource;
+  usable : bool;
+  vote : int32;
+  has_conflict : bool;
+  action_result : opt ReportActionResult;
+  proposal_id : nat64;
+  fetched_at : nat64;
+  voting_power : nat64;
+  neuron_id : nat64;
+};
+type ReportCollection = variant {
+  Attempts : record { request_id : nat64 };
+  Proposals;
+  Following;
+  Requests;
+  Issues;
+  Neurons;
+  Ballots : record { proposal_id : nat64 };
+};
+type ReportCounts = record {
+  connected_count : nat64;
+  eligible_neurons : nat64;
+  ballots : nat64;
+  attempts : nat64;
+  full_neurons : nat64;
+  issues : nat64;
+  invalid_full_neurons : nat64;
+  requests : nat64;
+  proposals : nat64;
+  neurons : nat64;
+};
+type ReportDecision = variant {
+  NotApplicable : record { time : nat64 };
+  Required : record { request_id : nat64; time : nat64 };
+  NotRequired : record { time : nat64; reason : ReportSkipReason };
+  NotChecked;
+  Unavailable : record { time : nat64; reason : ReportUnavailableReason };
+};
+type ReportIssue = record {
+  id : nat64;
+  source : opt ReportSource;
+  truncated : bool;
+  time : nat64;
+  scope : ReportIssueScope;
+  reject_code : opt nat32;
+  governance_error_type : opt int32;
+  message : text;
+};
+type ReportIssueScope = variant {
+  Request : record { request_id : nat64; attempt : opt nat64 };
+  Processor;
+  Ballot : record { proposal_id : nat64; neuron_id : nat64 };
+  Proposal : record { proposal_id : nat64 };
+  Neuron : record { neuron_id : nat64 };
+};
+type ReportNeuron = record {
+  id : nat64;
+  found_in_neuron_page : bool;
+  successful_vote_request : opt nat64;
+  full : opt ReportNeuronData;
+  permission_lost_issue : opt nat64;
+  has_direct_authority : opt bool;
+  refresh_decision : ReportDecision;
+  found_in_ballot : bool;
+  action_result : opt ReportActionResult;
+  first_seen_at : opt nat64;
+  first_source : opt ReportSource;
+};
+type ReportNeuronData = record {
+  controller : opt principal;
+  voting_power_refreshed_timestamp_seconds : opt nat64;
+  source : ReportSource;
+  canister_is_hotkey : bool;
+  fetched_at : nat64;
+};
+type ReportPage = record { records : vec RunReportRecord; total_count : nat64 };
+type ReportProposal = record {
+  id : nat64;
+  status : int32;
+  title : opt text;
+  source : ReportSource;
+  usable : bool;
+  deadline_timestamp_seconds : opt nat64;
+  reward_status : int32;
+  fetched_at : nat64;
+};
+type ReportReadError = variant {
+  RunNotFound;
+  InvalidPage : record { max_count : nat64 };
+  ReportNotFinished;
+  NotOwner;
+  RecordNotFound;
+  RunEvicted;
+  NotActivated;
+};
+type ReportRecordKey = variant {
+  Request : record { request_id : nat64 };
+  Issue : record { issue_id : nat64 };
+  Ballot : record { proposal_id : nat64; neuron_id : nat64 };
+  Proposal : record { proposal_id : nat64 };
+  Neuron : record { neuron_id : nat64 };
+  Attempt : ReportSource;
+};
+type ReportRequest = record {
+  id : nat64;
+  kind : ReportRequestKind;
+  uncertain_effect : opt nat64;
+  last_issue : opt nat64;
+  created_at : nat64;
+  phase : ReportRequestPhase;
+  outcome : ReportRequestOutcome;
+};
+type ReportRequestKind = variant {
+  VotingPowerRules;
+  RefreshVotingPower : record { neuron_id : nat64 };
+  ProposalPage : record { page_size : nat64; before_proposal : opt nat64 };
+  NeuronPage : NeuronPageCursor;
+  RegisterVote : record {
+    vote : FallbackVote;
+    deadline_timestamp_seconds : opt nat64;
+    proposal_id : nat64;
+    neuron_id : nat64;
+  };
+};
+type ReportRequestOutcome = variant {
+  Skipped : record { reason : ReportRequestSkipReason };
+  Failed : record { issue_id : nat64 };
+  Succeeded;
+  Unknown : record { issue_id : opt nat64 };
+  NotCompleted;
+};
+type ReportRequestPhase = variant {
+  Finished : record { finished_at : nat64 };
+  Prepared;
+  AwaitingReply : record { attempt : nat64 };
+  WaitingRetry : record { retry_at : nat64; next_attempt : nat64 };
+};
+type ReportRequestSkipReason = variant { AlreadyVoted; PermissionLost };
+type ReportResponse = variant {
+  Ok : GetRunHistoryResult;
+  Err : ReportReadError;
+};
+type ReportResponse_1 = variant { Ok : RunReportRecord; Err : ReportReadError };
+type ReportResponse_2 = variant { Ok : ReportPage; Err : ReportReadError };
+type ReportResponse_3 = variant {
+  Ok : RunReportSummary;
+  Err : ReportReadError;
+};
+type ReportSkipReason = variant {
+  AlreadyVoted;
+  DeadlinePassed;
+  OutsideFallbackWindow;
+  OutsideRefreshWindow;
+  ZeroVotingPower;
+};
+type ReportSource = record { request_id : nat64; attempt : nat64 };
+type ReportUnavailableReason = variant {
+  MissingFullRecord;
+  InvalidProposal;
+  MissingProposal;
+  PermissionLost : record { issue_id : nat64 };
+  InvalidRefreshTimestamp;
+  NoDirectAuthority;
+};
+type ReportVotingPowerRules = variant {
+  NotLoaded;
+  Loaded : record {
+    start_reducing_after_seconds : nat64;
+    source : ReportSource;
+    fetched_at : nat64;
+  };
+  NotRequired;
+  Unavailable : record { issue_id : nat64 };
+};
+type RequestOrigin = variant {
+  VoteDecision : record { connect_event_id : nat64; entry : EventEntryRef };
+  RefreshDecision : record { connect_event_id : nat64; entry : EventEntryRef };
+  ReadRequest : record { event_id : nat64 };
+};
+type Result = variant {
+  Ok : GetStorageInformationResult;
+  Err : ChangeNeuronSelectionError;
+};
+type Result_1 = variant {
+  Ok : GetStorageInformationResult;
+  Err : BulkNeuronSelectionError;
+};
+type Result_2 = variant { Ok : FoundNeuronPage; Err : FindNeuronsError };
+type Result_3 = variant {
+  Ok : NeuronSelectionPage;
+  Err : GetStorageInformationError;
+};
+type Result_4 = variant {
+  Ok : vec NeuronPropertiesRow;
+  Err : GetNeuronPropertiesError;
+};
+type RetryScheduled = record {
+  prepared_at : nat64;
+  retry_at : nat64;
+  next_attempt : nat64;
+  delay_millis : nat64;
+  reason_issue_id : nat64;
+};
+type RulesLoadState = variant {
+  Loaded;
+  NotRequired;
+  Loading;
+  Unavailable : LoadIssue;
+  NotStarted;
+};
+type RulesResolution = variant {
+  Loaded : record {
+    start_reducing_after_seconds : nat64;
+    response_event_id : nat64;
+  };
+  NotRequired;
+  Unavailable : record { issue_event_id : nat64 };
+};
+type RunActionResults = record {
+  voting : ActionResultSummary;
+  refresh : ActionResultSummary;
+};
+type RunExecution = variant {
+  FinishingWithError : record {
+    error : ProcessingError;
+    pending_requests : nat64;
+  };
+  WaitingRetry : record {
+    retry_at : DelayedTimestampMillis;
+    next_attempt : nat64;
+    error : ProcessingError;
+  };
+  Running;
+};
+type RunHistoryFilter = variant { All; Failed; Partial; Completed };
+type RunLoadResults = record {
+  voting_power_rules : RulesLoadState;
+  proposals : DataLoadProgress;
+  neurons : DataLoadProgress;
+};
+type RunMode = variant {
+  FinishingWithError : record { pending_requests : nat64 };
+  WaitingRetry : record { request_id : nat64; next_attempt : nat64 };
+  Running;
+};
+type RunOrigin = variant { Timer; Manual };
+type RunOutcome = variant { Failed : ProcessingError; PartialSuccess; Success };
+type RunParameters = record {
+  governance_skipping_quota : nat64;
+  error_message_max_bytes : nat64;
+  processing_batch_max_bytes : nat64;
+  processing_batch_metadata_max_bytes : nat64;
+  action_concurrency : nat64;
+  fallback_window_millis : nat64;
+  governance_response_max_bytes : nat64;
+  governance_timeout_seconds : nat32;
+  neurons_page_size : nat64;
+  processing_batch_max_records : nat64;
+  fallback_vote : FallbackVote;
+  action_poll_max_bytes : nat64;
+  processing_step_delay_millis : nat64;
+  refresh_window_permyriad : nat64;
+  contract_version : text;
+  governance_canister_id : principal;
+  governance_retry_delays_millis : vec nat64;
+  proposals_page_size : nat64;
+  processing_health_delay_millis : nat64;
+  action_poll_max_records : nat64;
+  adaptive_schedule : AdaptiveScheduleParameters;
+  governance_decoding_quota : nat64;
+};
+type RunPartOutcome = variant { Failed; PartialSuccess; Success };
+type RunPartState = variant {
+  Finished : RunPartOutcome;
+  Running;
+  Preparing;
+  NotStarted;
+};
+type RunPartTotals = record {
+  preparation_complete : bool;
+  not_required : nat64;
+  pending_uncertain : nat64;
+  not_applicable : nat64;
+  required : nat64;
+  in_flight : nat64;
+  processed : nat64;
+  unknown : nat64;
+  no_actions_required : bool;
+  failed : nat64;
+  succeeded : nat64;
+  unavailable : nat64;
+};
+type RunReportRecord = variant {
+  Request : ReportRequest;
+  Issue : ReportIssue;
+  Ballot : ReportBallot;
+  Proposal : ReportProposal;
+  Neuron : ReportNeuron;
+  Attempt : ReportAttempt;
+};
+type RunReportSummary = record {
+  run : FinishedRun;
+  fallback_window_millis : nat64;
+  refresh_preparation_complete : bool;
+  voting_power_rules : ReportVotingPowerRules;
+  refresh_window_permyriad : nat64;
+  last_step : RunStep;
+  voting_preparation_complete : bool;
+  counts : ReportCounts;
+};
+type RunStatistics = record {
+  completed : nat64;
+  failed : nat64;
+  partial : nat64;
+};
+type RunStep = variant {
+  SaveReport;
+  CastFallbackVotes : ActionProgress;
+  PrepareActions;
+  LoadVotingPowerRules;
+  FindNeurons : record { loaded : nat64 };
+  ConfirmFollowing : opt ActionProgress;
+  FindProposals : record { loaded : nat64 };
+};
+type RunTerminationReason = variant { Upgrade };
+type ScheduleAppointment = record {
+  scheduled_time : nat64;
+  reasons : vec ScheduleReason;
+  role : ScheduleRole;
+  generation : nat64;
+  main_time : opt nat64;
+  previous_generation : opt nat64;
+};
+type ScheduleReason = variant {
+  Busy;
+  Upgrade;
+  Deadline;
+  IncompleteWork;
+  Connected;
+  Retry;
+  Search;
+  LostDelivery;
+};
+type ScheduleRole = variant { Retry; Backup; Ordinary };
+type ScheduleTransition = record {
+  kind : ScheduleTransitionKind;
+  appointments : vec ScheduleAppointment;
+};
+type ScheduleTransitionKind = variant {
+  Started;
+  Skipped;
+  Waiting;
+  Cancelled;
+  Recovered;
+  Assigned;
+};
+type SetFallbackVoteError = variant { NotOwner; NotActivated; AlreadyRunning };
+type SetFallbackVoteResponse = variant {
+  Ok : GetStorageInformationResult;
+  Err : SetFallbackVoteError;
+};
+type SetHubUpgradePermissionArgs = record { enabled : bool };
+type SetHubUpgradePermissionError = variant {
+  ContractNotActivated;
+  CertificateExpired;
+  PermissionDenied;
+  InvalidHub;
+  ManagementEffectUnknown : ManagementFailure;
+  ManagementCallRejected : ManagementFailure;
+  ContractLocked;
+};
+type SetHubUpgradePermissionResponse = variant {
+  Ok;
+  Err : SetHubUpgradePermissionError;
+};
+type SignedContractCertificate = record {
+  signature : blob;
+  contract_certificate : ContractCertificate;
+};
+type SnapshotEventRow = record {
+  id : nat64;
+  stream : nat64;
+  snapshot_position : opt nat64;
+  time : nat64;
+  event : StorageEvent;
+  position : nat64;
+};
+type SnapshotEventStream = record {
+  stream : nat64;
+  last_event_id : nat64;
+  event_count : nat64;
+};
+type SortingOrder = variant { Descending; Ascending };
+type StartRunError = variant { NotOwner; NotActivated; AlreadyRunning };
+type StartRunResponse = variant {
+  Ok : GetStorageInformationResult;
+  Err : StartRunError;
+};
+type StorageConfig = record { fallback_vote : FallbackVote };
+type StorageEvent = variant {
+  NeuronSelectionChanged : record {
+    action : NeuronSelectionAction;
+    neuron_id : nat64;
+  };
+  CyclesShortage : record {
+    request_id : opt nat64;
+    run_id : opt nat64;
+    cause_event_id : opt nat64;
+    operation : text;
+  };
+  Initialized : record { initial_cycles : nat };
+  InputPositionSaved : record {
+    run_id : nat64;
+    request : opt PendingRunAttempt;
+    position : InputPosition;
+  };
+  RefreshDecisionsPrepared : record {
+    run_id : nat64;
+    entries : vec RefreshDecisionEntry;
+  };
+  CheckpointSaved : record {
+    run_id : nat64;
+    step : RunStep;
+    revision : nat64;
+    wake_at : nat64;
+  };
+  RunFinished : record {
+    stable_memory_bytes : nat64;
+    unfinished_page : opt InputPageProgress;
+    pending_attempts : opt vec PendingRunAttempt;
+    run_id : nat64;
+    voting : RunPartTotals;
+    issue_event_id : opt nat64;
+    termination_reason : opt RunTerminationReason;
+    last_step : RunStep;
+    counts : ReportCounts;
+    revision : nat64;
+    outcome : RunPartOutcome;
+    refresh : RunPartTotals;
+    heap_bytes : nat64;
+    run_started_event_id : nat64;
+  };
+  AutomaticRunProcessed : record {
+    scheduled_time : nat64;
+    next_run_time : nat64;
+    run_id : opt nat64;
+    schedule_transition : ScheduleTransition;
+    run_started_event_id : opt nat64;
+  };
+  RulesResolved : record { run_id : nat64; resolution : RulesResolution };
+  ContractUpgraded : record { version : text };
+  FallbackVoteChanged : record {
+    fallback_vote : FallbackVote;
+    previous_fallback_vote : FallbackVote;
+  };
+  ActionRetriesReady : record {
+    run_id : nat64;
+    requests : vec PendingRunAttempt;
+  };
+  InputPageReceived : record {
+    run_id : nat64;
+    progress : InputPageProgress;
+    total_pages_available : opt nat64;
+  };
+  RunCycleBalancesRecorded : record {
+    start_sample : opt CycleBalanceSample;
+    run_id : nat64;
+    finish_sample : opt CycleBalanceSample;
+    run_finished_event_id : nat64;
+  };
+  RunIssueRecorded : record {
+    source_event_id : opt nat64;
+    run_id : nat64;
+    issue : ReportIssue;
+  };
+  ContractActivated : record {
+    next_run_time : nat64;
+    owner : principal;
+    fallback_vote : FallbackVote;
+  };
+  VoteDecisionsPrepared : record {
+    run_id : nat64;
+    entries : vec VoteDecisionEntry;
+  };
+  RunStarted : record {
+    scheduled_time : opt nat64;
+    stable_memory_bytes : nat64;
+    connected_count : nat64;
+    run_id : nat64;
+    origin : RunOrigin;
+    parameters : RunParameters;
+    heap_bytes : nat64;
+  };
+  AttemptFinished : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    sent : bool;
+    error : opt ReportIssue;
+    started_event_id : nat64;
+    effect_unknown : bool;
+    outcome : ReportAttemptOutcome;
+    request_outcome : ReportRequestOutcome;
+    retry : opt RetryScheduled;
+  };
+  InstallationMemoryRecorded : record {
+    stable_memory_bytes : nat64;
+    heap_bytes : nat64;
+  };
+  NeuronsObserved : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    response_event_id : nat64;
+    entries : vec NeuronObservation;
+    fetched_at : nat64;
+    previous_event_id : opt nat64;
+  };
+  PageApplied : record {
+    run_id : nat64;
+    progress : InputPageProgress;
+    next_cursor : opt InputCursor;
+    incomplete_issue_event_id : opt nat64;
+  };
+  RequestPrepared : record {
+    request_id : nat64;
+    prepared_at : nat64;
+    method : text;
+    attempt : nat64;
+    run_id : nat64;
+    parameters : ReadRequestParameters;
+  };
+  ReplyIgnored : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    attempt_event_id : opt nat64;
+    reason : IgnoredReplyReason;
+  };
+  AttemptStarted : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    request_origin : RequestOrigin;
+    previous_attempt_event_id : opt nat64;
+  };
+  InputLoadFinished : record {
+    run_id : nat64;
+    step : RunStep;
+    counts : ReportCounts;
+    outcome : InputLoadOutcome;
+  };
+  AttemptNotSent : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    request_origin : RequestOrigin;
+    error : opt ReportIssue;
+    request_outcome : ReportRequestOutcome;
+    uncertain_effect_event_id : opt nat64;
+    previous_attempt_event_id : opt nat64;
+    reason : UnsentActionReason;
+  };
+  PageRowsApplied : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    response_event_id : nat64;
+    rows : vec PageRowEffect;
+    start : nat64;
+    previous_event_id : opt nat64;
+  };
+  ProposalsObserved : record {
+    request_id : nat64;
+    attempt : nat64;
+    run_id : nat64;
+    response_event_id : nat64;
+    entries : vec ProposalPageObservation;
+    start : nat64;
+    fetched_at : nat64;
+    previous_event_id : opt nat64;
+  };
+  RunStateChanged : record {
+    run_id : nat64;
+    mode : RunMode;
+    step : RunStep;
+    revision : nat64;
+  };
+};
+type StorageEventsSnapshot = record {
+  id : blob;
+  next_event_id : nat64;
+  version : nat64;
+  total_count : nat64;
+  streams : vec SnapshotEventStream;
+};
+type StorageEventsSnapshotArgs = variant {
+  Page : record {
+    snapshot : StorageEventsSnapshot;
+    count : nat64;
+    start : nat64;
+  };
+  Begin : record { count : nat64 };
+  Stream : record {
+    stream : nat64;
+    snapshot : StorageEventsSnapshot;
+    count : nat64;
+    start : nat64;
+  };
+};
+type StorageEventsSnapshotError = variant {
+  ResponseTooLarge;
+  InvalidRange;
+  InvalidStream;
+  NotOwner;
+  NotActivated;
+  InvalidSnapshot;
+  SnapshotTooLarge;
+};
+type StorageEventsSnapshotResponse = variant {
+  Err : StorageEventsSnapshotError;
+  Started : record {
+    snapshot : StorageEventsSnapshot;
+    events : vec SnapshotEventRow;
+  };
+  Evicted : record { snapshot_id : blob; streams : vec nat64 };
+  Page : record { events : vec SnapshotEventRow; snapshot_id : blob };
+  StreamPage : record {
+    stream : nat64;
+    events : vec SnapshotEventRow;
+    snapshot_id : blob;
+  };
+  ReplicaBehind;
+};
+type StorageInformation = record {
+  update_version : nat64;
+  state : ActivatedStorage;
+  canister_cycles_state : CanisterCyclesState;
+};
+type UnsentActionReason = variant {
+  DeadlinePassed : record {
+    deadline_timestamp_seconds : nat64;
+    checked_at : nat64;
+  };
+  PermissionLost : record { cause_event_id : nat64 };
+};
+type VoteDecisionEntry = record {
+  ballot_source : opt EventEntryRef;
+  known_vote : opt int32;
+  fallback : FallbackVote;
+  connect_event_id : nat64;
+  fallback_window_millis : nat64;
+  known_weight : opt nat64;
+  deadline_timestamp_seconds : opt nat64;
+  ballot_conflict : bool;
+  reward_status : opt int32;
+  issue_event_id : opt nat64;
+  proposal_id : nat64;
+  proposal_source : opt EventEntryRef;
+  outcome : VoteDecisionFact;
+  decided_at : nat64;
+  proposal_conflict : bool;
+  proposal_conflict_issue_event_id : opt nat64;
+  neuron_id : nat64;
+};
+type VoteDecisionFact = variant {
+  AlreadyVoted;
+  DeadlinePassed;
+  OutsideFallbackWindow;
+  InvalidProposal;
+  MissingProposal;
+  RegisterVote : ReportSource;
+  ZeroVotingPower;
+};
+service : (InitContractArgs) -> {
+  activate_contract : (ActivateContractArgs) -> (ActivateContractResponse);
+  block_neuron : (ChangeNeuronSelectionArgs) -> (Result);
+  connect_all : (ConnectAllArgs) -> (Result_1);
+  connect_neuron : (ChangeNeuronSelectionArgs) -> (Result);
+  disconnect_all : (RemoveAllArgs) -> (Result_1);
+  disconnect_neuron : (ChangeNeuronSelectionArgs) -> (Result);
+  find_neurons : (FindNeuronsArgs) -> (Result_2);
+  get_canister_metrics : (record {}) -> (GetCanisterMetricsResponse) query;
+  get_canister_status : () -> (GetCanisterStatusResponse);
+  get_contract_certificate : (record {}) -> (GetContractCertificateResponse);
+  get_contract_owner : (record {}) -> (GetContractOwnerResponse);
+  get_neuron_ids : (GetNeuronIdsArgs) -> (Result_3);
+  get_neuron_properties : (ConnectAllArgs) -> (Result_4);
+  get_run_history : (GetRunHistoryArgs) -> (ReportResponse) query;
+  get_run_record : (GetRunRecordArgs) -> (ReportResponse_1) query;
+  get_run_records : (GetRunRecordsArgs) -> (ReportResponse_2) query;
+  get_run_report : (GetRunReportArgs) -> (ReportResponse_3) query;
+  get_storage_events : (GetStorageEventsArgs) -> (
+      GetStorageEventsResponse,
+    ) query;
+  get_storage_events_snapshot : (StorageEventsSnapshotArgs) -> (
+      StorageEventsSnapshotResponse,
+    ) query;
+  get_storage_information : (record {}) -> (GetStorageInformationResponse);
+  get_storage_information_query : (record {}) -> (
+      GetStorageInformationResponse,
+    ) query;
+  set_fallback_vote : (StorageConfig) -> (SetFallbackVoteResponse);
+  set_hub_upgrade_permission : (SetHubUpgradePermissionArgs) -> (
+      SetHubUpgradePermissionResponse,
+    );
+  start_run : (record {}) -> (StartRunResponse);
+  unblock_all : (RemoveAllArgs) -> (Result_1);
+  unblock_neuron : (ChangeNeuronSelectionArgs) -> (Result);
+}

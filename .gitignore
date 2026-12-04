@@ -1,0 +1,14 @@
+.DS_Store
+/AGENTS.md
+/AGENTS.override.md
+/CLAUDE.md
+/.env
+.env.development
+.env.local
+.env.*.local
+node_modules/
+/target/
+/release/
+/generated/
+*.wasm
+*.wasm.gz

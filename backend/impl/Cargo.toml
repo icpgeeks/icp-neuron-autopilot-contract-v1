@@ -1,0 +1,29 @@
+[package]
+name = "contract_canister_impl"
+version.workspace = true
+edition.workspace = true
+
+[lib]
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+contract_canister_api = { path = "../api" }
+common_canister_api = { workspace = true }
+common_canister_impl = { workspace = true }
+common_canister_types = { workspace = true }
+common_contract_api = { workspace = true }
+common_certification = { workspace = true }
+common_embed_assets = { workspace = true }
+candid = { workspace = true }
+ciborium = { workspace = true }
+serde = { workspace = true }
+futures = { workspace = true }
+ic-cdk = { workspace = true }
+ic-cdk-macros = { workspace = true }
+ic-cdk-timers = { workspace = true }
+ic-stable-structures = { workspace = true }
+ic-http-certification = { workspace = true }
+ic-canister-sig-creation = { workspace = true }
+ic-signature-verification = { workspace = true }
+include_dir = { workspace = true }
